@@ -1,2 +1,343 @@
-# prototype
-stress management system
+# 🧘 Serenity — AI Stress Relief & Mental Wellness Platform
+
+> A production-ready, AI-powered mental wellness web application with stress assessment, multilingual AI chatbot, personalized recommendations, and session tracking.
+
+![Serenity Platform](https://img.shields.io/badge/Status-MVP%20Ready-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-blue)
+![Python](https://img.shields.io/badge/Python-3.10+-yellow)
+![React](https://img.shields.io/badge/React-18-61DAFB)
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---------|-------------|
+| 🧠 Stress Calculator | 6-question assessment generates a precise stress score (0–100%) |
+| 💬 AI Chatbot | Gemini-powered chat in English & Nepali, 2-3 sentence responses |
+| 🎙️ Voice Support | Speak to the AI and hear responses via Web Speech API |
+| 🎵 Recommendations | Music, humor & relaxation content based on stress level |
+| 📊 Progress Dashboard | Line charts tracking stress reduction across sessions |
+| 🔐 Auth System | JWT-based email authentication with secure password hashing |
+| 📱 Fully Responsive | Mobile-first design that works on any screen size |
+
+---
+
+## 📁 Folder Structure
+
+```
+serenity/
+├── index.html                    # ← Complete frontend (single file, standalone)
+│
+├── backend/
+│   ├── main.py                   # FastAPI app (all routes)
+│   ├── requirements.txt          # Python dependencies
+│   ├── .env.example              # Environment variable template
+│   └── .env                      # Your actual env vars (not committed)
+│
+├── frontend/                     # (Optional: React project scaffold)
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── components/
+│   │   │   ├── LandingPage.jsx
+│   │   │   ├── AuthModal.jsx
+│   │   │   ├── StressQuiz.jsx
+│   │   │   ├── Chatbot.jsx
+│   │   │   ├── Recommendations.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   └── Profile.jsx
+│   │   ├── hooks/
+│   │   │   ├── useAuth.js
+│   │   │   └── useChat.js
+│   │   └── api/
+│   │       └── client.js
+│   ├── package.json
+│   └── tailwind.config.js
+│
+└── README.md
+```
+
+---
+
+## 🚀 Quick Start (Standalone Frontend)
+
+The simplest way to run — **no build tools needed**:
+
+```bash
+# 1. Open index.html directly in your browser
+open index.html
+
+# OR serve it locally
+npx serve . -p 3000
+# Then visit: http://localhost:3000
+```
+
+> **To enable the AI chatbot**, add your Gemini API key on line ~130 of `index.html`:
+> ```js
+> const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY";
+> ```
+
+---
+
+## 🔧 Backend Setup
+
+### Prerequisites
+- Python 3.10+
+- pip
+
+### Installation
+
+```bash
+# 1. Navigate to backend
+cd backend/
+
+# 2. Create virtual environment
+python -m venv venv
+source venv/bin/activate        # Mac/Linux
+.\venv\Scripts\activate          # Windows
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Configure environment
+cp .env.example .env
+# Edit .env with your actual values (see API Key Guide below)
+
+# 5. Start the server
+uvicorn main:app --reload --port 8000
+```
+
+The API will be live at `http://localhost:8000`  
+Interactive docs: `http://localhost:8000/docs`
+
+---
+
+## 🔑 API Key Configuration Guide
+
+### Gemini API Key
+
+1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
+2. Click **"Create API Key"**
+3. Copy the key
+4. **Frontend**: Paste into `index.html` line ~130: `const GEMINI_API_KEY = "AIza..."`
+5. **Backend**: Add to `.env`: `GEMINI_API_KEY=AIza...`
+
+### JWT Secret Key
+
+Generate a secure random key:
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+Add to `.env`: `JWT_SECRET=<generated-key>`
+
+---
+
+## 📡 API Endpoints Reference
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/` | API health | No |
+| POST | `/auth/register` | Create account | No |
+| POST | `/auth/login` | Login → JWT token | No |
+| GET | `/auth/me` | Get current user | ✅ |
+| POST | `/stress/calculate` | Calculate stress score | ✅ |
+| POST | `/chat` | AI chatbot message | ✅ |
+| POST | `/sessions` | Save session | ✅ |
+| GET | `/sessions` | Get all sessions | ✅ |
+| GET | `/sessions/stats` | Aggregate stats | ✅ |
+
+### Example: Chat Request
+```json
+POST /chat
+Authorization: Bearer <token>
+
+{
+  "messages": [
+    {"role": "user", "content": "I'm feeling very anxious about work"}
+  ],
+  "language": "en",
+  "stress_score": 72,
+  "situation": "Big deadline tomorrow"
+}
+```
+
+### Example: Stress Calculation
+```json
+POST /stress/calculate
+Authorization: Bearer <token>
+
+{
+  "sleep": "4–6h",
+  "workload": 8,
+  "mood": "Low",
+  "social": "Unsatisfied",
+  "anxiety": 7,
+  "energy": "Tired"
+}
+```
+Response: `{"score": 68, "level": "High", "emoji": "🔴"}`
+
+---
+
+## 🗄️ Database Options
+
+The backend defaults to in-memory storage for the MVP. To use a real database:
+
+### PostgreSQL (Recommended for production)
+
+```bash
+pip install sqlalchemy psycopg2-binary alembic
+```
+
+```python
+# In main.py, replace users_db and sessions_db with SQLAlchemy models
+from sqlalchemy import create_engine
+engine = create_engine(os.getenv("DATABASE_URL"))
+```
+
+### MongoDB
+
+```bash
+pip install motor pymongo
+```
+
+```python
+from motor.motor_asyncio import AsyncIOMotorClient
+client = AsyncIOMotorClient(os.getenv("MONGO_URI"))
+db = client.serenity
+```
+
+### Firebase Firestore
+
+```bash
+pip install firebase-admin
+```
+
+```python
+import firebase_admin
+from firebase_admin import credentials, firestore
+cred = credentials.Certificate(os.getenv("FIREBASE_CREDENTIALS"))
+firebase_admin.initialize_app(cred)
+db = firestore.client()
+```
+
+---
+
+## 🌐 Deployment Guide
+
+### Frontend (Vercel — Recommended)
+
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy index.html
+vercel --prod
+
+# Or simply drag-and-drop index.html at vercel.com/new
+```
+
+### Backend (Railway)
+
+```bash
+# Install Railway CLI
+npm install -g @railway/cli
+
+# Login and deploy
+railway login
+railway init
+railway up
+
+# Set env vars
+railway variables set GEMINI_API_KEY=your_key
+railway variables set JWT_SECRET=your_secret
+```
+
+### Backend (Render)
+
+1. Push backend/ folder to a GitHub repo
+2. Create a new **Web Service** on [render.com](https://render.com)
+3. Set **Build Command**: `pip install -r requirements.txt`
+4. Set **Start Command**: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+5. Add environment variables in the Render dashboard
+
+### Backend (Docker)
+
+```dockerfile
+# Dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+```bash
+docker build -t serenity-api .
+docker run -p 8000:8000 --env-file .env serenity-api
+```
+
+---
+
+## 🎨 Customization Guide
+
+### Colors (in index.html CSS variables)
+```css
+:root {
+  --blue-primary: #1e5eff;   /* Main accent color */
+  --blue-bright: #3d7eff;    /* Hover state */
+  --blue-deep: #0a1628;      /* Text color */
+  /* Change these to your brand colors */
+}
+```
+
+### Adding Languages
+In the chatbot section, add a new language button and update the speech recognition language code:
+```js
+// Add to lang-btn row: { label: '🇮🇳 HI', code: 'hi' }
+// SpeechRecognition lang: 'hi-IN'
+// System prompt: add Hindi version
+```
+
+### Gemini Model
+Change the model in `backend/main.py`:
+```python
+model = genai.GenerativeModel("gemini-1.5-pro")  # More capable
+# or
+model = genai.GenerativeModel("gemini-1.0-pro")   # Faster
+```
+
+---
+
+## 🏆 Hackathon Checklist
+
+- [x] 3D animated brain visualization on landing page
+- [x] Email auth with JWT (Login / Signup)
+- [x] 6-question stress calculator with score (0–100%)
+- [x] Situation + reason input form
+- [x] AI chatbot with Gemini integration
+- [x] English + Nepali language support
+- [x] Voice input (microphone) + voice output (TTS)
+- [x] Off-topic detection
+- [x] Personalized recommendations (music, memes, relaxation)
+- [x] Post-session stress re-assessment
+- [x] Before/After comparison view
+- [x] Dashboard with Chart.js line chart
+- [x] Session history table
+- [x] Profile page
+- [x] Fully responsive (mobile + desktop)
+- [x] Smooth animations & transitions
+- [x] Loading states for AI responses
+- [x] FastAPI backend with clean architecture
+- [x] Deployment instructions
+
+---
+
+## 📝 License
+
+MIT License — free to use, modify, and distribute.
+
+---
+
+*Built with 💙 for mental wellness. Remember: seeking help is a sign of strength.*
